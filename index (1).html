@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="su">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CBT ASAS Basa Sunda Kelas 6 - MIN 7 Cirebon</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 52%, #dcfce7 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .no-copy {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    input, select, textarea {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 20px 40px -15px rgba(2, 132, 199, 0.16);
+    }
+    .btn-bounce {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease;
+    }
+    .btn-bounce:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    .watermark-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 35;
+      opacity: 0.055;
+      background-repeat: repeat;
+    }
+    .option-card {
+      transition: all 0.18s ease;
+    }
+    .option-card:hover {
+      transform: translateY(-2px);
+      border-color: #38bdf8;
+      background-color: #f0f9ff;
+    }
+    .option-selected {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+      color: #ffffff !important;
+      border-color: #0369a1 !important;
+      box-shadow: 0 8px 20px -4px rgba(2, 132, 199, 0.4);
+    }
+    .option-selected .opt-badge {
+      background: #facc15 !important;
+      color: #0f172a !important;
+    }
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+      50% { box-shadow: 0 0 0 14px rgba(220, 38, 38, 0); }
+    }
+    .alarm-pulse {
+      animation: pulseBorder 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+
+  <!-- Watermark Dinamis Nama Siswa -->
+  <div id="watermarkOverlay" class="watermark-layer hidden"></div>
+
+  <!-- ===================================================================== -->
+  <!-- CUSTOM MODAL DIALOG (PENGGANTI ALERT/CONFIRM AGAR TIDAK PICU BLUR)    -->
+  <!-- ===================================================================== -->
+  <div id="customDialogModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border-2 border-sky-200">
+      <div id="dialogIconBox" class="w-16 h-16 mx-auto bg-sky-100 text-sky-600 rounded-full flex items-center justify-center mb-3">
+        <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <h3 id="dialogTitle" class="text-xl font-bold text-slate-800 mb-2">Informasi</h3>
+      <p id="dialogMessage" class="text-sm text-slate-600 leading-relaxed mb-6"></p>
+      <div id="dialogButtons" class="flex gap-3 justify-center"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL PERINGATAN PELANGGARAN ANTI-NYONTEK                             -->
+  <!-- ===================================================================== -->
+  <div id="violationModal" class="fixed inset-0 z-50 hidden bg-slate-900/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-7 text-center border-4 border-red-500 alarm-pulse shadow-2xl">
+      <div class="w-20 h-20 mx-auto bg-red-100 text-red-600 rounded-full flex items-center justify-center mb-4">
+        <svg class="w-11 h-11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+        </svg>
+      </div>
+      <h2 class="text-2xl font-bold text-red-600 mb-2">PERINGATAN KEAMANAN!</h2>
+      <p id="violationReasonText" class="text-slate-700 font-medium mb-3">Terdeteksi keluar dari layar ujian.</p>
+      <div class="bg-red-50 border border-red-200 rounded-2xl p-3.5 mb-5">
+        <p class="text-sm font-bold text-red-800">Pelanggaran Ke-<span id="violationCountDisplay">1</span> dari Maksimal 3 Kali</p>
+        <p class="text-xs text-red-600 mt-1">Jika mencapai 3 kali pelanggaran, layar ujian otomatis terkunci & wajib dibuka oleh Pengawas.</p>
+      </div>
+      <div id="normalResumeBox">
+        <button type="button" onclick="resumeExamFullscreen()" class="w-full py-3.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-2xl shadow-lg btn-bounce">
+          Saya Mengerti & Kembali Ujian
+        </button>
+      </div>
+      <div id="lockoutPinBox" class="hidden space-y-3">
+        <p class="text-sm font-bold text-slate-800">UJIAN TERKUNCI! Minta Pengawas memasukkan PIN:</p>
+        <input type="password" id="proctorUnlockPin" placeholder="PIN Pengawas (2026)" class="w-full px-4 py-3 border-2 border-slate-300 rounded-xl text-center font-bold text-lg tracking-widest focus:border-sky-500 outline-none">
+        <p id="unlockPinError" class="text-xs font-bold text-red-600 hidden">PIN Pengawas salah!</p>
+        <button type="button" onclick="unlockWithPin()" class="w-full py-3 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl shadow">
+          Buka Kunci Ujian
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL KONFIGURASI BACKEND GAS & LOGIN PROKTOR                        -->
+  <!-- ===================================================================== -->
+  <div id="proctorLoginModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-7 shadow-2xl border-2 border-sky-200">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-bold text-sky-800">Panel Pengawas & Koneksi Backend</h3>
+        <button type="button" onclick="toggleProctorModal(false)" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">&times;</button>
+      </div>
+      <div class="space-y-4">
+        <div class="bg-sky-50/70 p-4 rounded-2xl border border-sky-100">
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-sky-800 mb-1.5">1. URL Web App Google Apps Script (Backend)</label>
+          <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 bg-white border-2 border-sky-200 rounded-xl text-sm focus:border-sky-500 outline-none">
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5">
+            <span id="gasStatusBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Mode Penyimpanan Lokal</span>
+            <button type="button" onclick="saveAndTestGasUrl()" class="text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-2 rounded-xl shadow-sm">Simpan & Tes Koneksi</button>
+          </div>
+        </div>
+
+        <div class="bg-emerald-50/70 p-4 rounded-2xl border border-emerald-100">
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-emerald-800 mb-1.5">2. Masuk Dashboard Monitoring Proktor</label>
+          <div class="flex gap-2">
+            <input type="password" id="dashboardPinInput" placeholder="PIN Proktor (Default: 2026)" class="flex-1 px-3.5 py-2.5 bg-white border-2 border-emerald-200 rounded-xl text-sm focus:border-emerald-500 outline-none">
+            <button type="button" onclick="enterProctorDashboard()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow-sm">Masuk</button>
+          </div>
+          <p id="proctorLoginErr" class="text-xs font-bold text-red-600 mt-1.5 hidden">PIN Proktor tidak valid! Gunakan PIN: 2026</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: HALAMAN LOGIN SISWA                                           -->
+  <!-- ===================================================================== -->
+  <div id="loginView" class="min-h-screen flex flex-col justify-between p-4 md:p-8">
+    <header class="max-w-5xl w-full mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 bg-white/95 px-4 py-2.5 rounded-2xl shadow-sm border border-sky-100">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-display font-bold text-xl shadow">
+          M7
+        </div>
+        <div>
+          <p class="text-xs font-extrabold text-emerald-700 tracking-wide uppercase">MIN 7 CIREBON • TP 2026/2027</p>
+          <h1 class="text-base md:text-lg font-bold text-slate-800 leading-tight">ASAS Ganjil — Basa Sunda Kelas 6</h1>
+        </div>
+      </div>
+      <button type="button" onclick="toggleProctorModal(true)" class="flex items-center gap-2 bg-white/95 hover:bg-sky-50 text-sky-700 font-bold text-xs md:text-sm px-4 py-2.5 rounded-2xl border border-sky-200 shadow-sm btn-bounce">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>Pengawas & Backend</span>
+      </button>
+    </header>
+
+    <main class="max-w-4xl w-full mx-auto my-6 grid md:grid-cols-5 gap-6 items-center">
+      <!-- Kartu Informasi Cerah -->
+      <div class="md:col-span-2 glass-card rounded-3xl p-6 text-center bg-gradient-to-b from-sky-500 to-blue-600 text-white border-0 shadow-xl">
+        <div class="w-32 h-32 mx-auto mb-4 bg-white/15 rounded-full flex items-center justify-center p-3">
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <circle cx="60" cy="60" r="54" fill="#fef08a" opacity="0.25"/>
+            <rect x="28" y="30" width="8" height="65" rx="4" fill="#fde047"/>
+            <rect x="84" y="30" width="8" height="65" rx="4" fill="#fde047"/>
+            <rect x="24" y="42" width="72" height="6" rx="3" fill="#f59e0b"/>
+            <rect x="24" y="82" width="72" height="6" rx="3" fill="#f59e0b"/>
+            <rect x="42" y="22" width="10" height="62" rx="4" fill="#fef9c3"/>
+            <rect x="64" y="34" width="10" height="50" rx="4" fill="#fef9c3"/>
+            <path d="M42 45 L52 45 M64 52 L74 52" stroke="#d97706" stroke-width="3"/>
+          </svg>
+        </div>
+        <span class="inline-block bg-amber-400 text-slate-900 font-extrabold text-xs px-3 py-1 rounded-full mb-2">UJIAN BERGAMBAR & ANTI-NYONTEK</span>
+        <h2 class="text-2xl font-bold mb-2">Wilujeng Sumping!</h2>
+        <p class="text-sky-100 text-sm leading-relaxed mb-4">
+          Guru Mapel: <strong>Pak Jaja, S.Pd.I.</strong><br>
+          Jumlah Soal: <strong>30 Butir</strong> (20 PG, 5 B/S, 5 Jodoh)<br>
+          Waktu Pengerjaan: <strong>60 Menit</strong>
+        </p>
+        <div class="bg-white/15 rounded-2xl p-3.5 text-left text-xs space-y-1.5">
+          <p class="font-bold text-amber-300">Sistem Pengamanan Aktif:</p>
+          <p>• Otomatis masuk mode Layar Penuh (Fullscreen).</p>
+          <p>• Deteksi perpindahan tab / aplikasi dengan alarm.</p>
+          <p>• Pengacakan soal & opsi jawaban per peserta.</p>
+        </div>
+      </div>
+
+      <!-- Form Login Peserta -->
+      <div class="md:col-span-3 glass-card rounded-3xl p-6 md:p-8">
+        <h2 class="text-2xl font-bold text-slate-800 mb-1">Identitas Peserta Ujian</h2>
+        <p class="text-sm text-slate-500 mb-6">Pilih Rombel dan Nama Lengkap sesuai daftar kelas MIN 7 Cirebon.</p>
+
+        <div class="space-y-4">
+          <div>
+            <label for="rombelSelect" class="block text-sm font-bold text-slate-700 mb-1.5">1. Pilih Rombongan Belajar (Kelas)</label>
+            <select id="rombelSelect" onchange="populateStudentDropdown()" class="w-full px-4 py-3.5 bg-sky-50 border-2 border-sky-200 rounded-2xl font-bold text-slate-800 focus:border-sky-500 outline-none cursor-pointer">
+              <option value="">-- Pilih Rombel --</option>
+              <option value="6A">Kelas 6A (21 Siswa)</option>
+              <option value="6B">Kelas 6B (20 Siswa)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="studentSelect" class="block text-sm font-bold text-slate-700 mb-1.5">2. Pilih Nama Lengkap Siswa</label>
+            <select id="studentSelect" disabled class="w-full px-4 py-3.5 bg-slate-100 border-2 border-slate-200 rounded-2xl font-bold text-slate-800 focus:border-sky-500 outline-none disabled:opacity-60 cursor-pointer">
+              <option value="">-- Pilih Rombel Terlebih Dahulu --</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="tokenInput" class="block text-sm font-bold text-slate-700 mb-1.5">3. Token Ujian</label>
+            <input type="text" id="tokenInput" value="SUNDA6" class="w-full px-4 py-3 bg-amber-50 border-2 border-amber-300 rounded-2xl font-extrabold text-amber-900 tracking-widest uppercase focus:border-amber-500 outline-none">
+            <p class="text-xs text-slate-400 mt-1">Token ujian: <strong>SUNDA6</strong></p>
+          </div>
+
+          <button type="button" onclick="validateAndStartExam()" class="w-full py-4 mt-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-display font-bold text-lg rounded-2xl shadow-lg shadow-emerald-500/30 btn-bounce flex items-center justify-center gap-2">
+            <span>MULAI UJIAN SEKARANG</span>
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="text-center text-xs text-slate-500 font-medium">
+      Sistem CBT Terintegrasi • Madrasah Ibtidaiyah Negeri 7 Cirebon (Satker Mi.10.09.47)
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: RUANG UJIAN CBT INTERAKTIF                                    -->
+  <!-- ===================================================================== -->
+  <div id="examView" class="hidden min-h-screen flex flex-col no-copy">
+    <!-- Top Bar Sticky -->
+    <div class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-sky-100 px-4 py-3 shadow-sm">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span id="examRombelBadge" class="px-3 py-1.5 bg-sky-600 text-white font-extrabold rounded-xl text-sm">6A</span>
+          <div>
+            <p id="examStudentName" class="font-bold text-slate-800 text-sm md:text-base leading-tight">NAMA SISWA</p>
+            <p class="text-xs text-slate-500">ASAS Basa Sunda • Pelanggaran: <span id="headerViolationCount" class="font-bold text-emerald-600">0/3</span></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="bg-amber-100 border-2 border-amber-300 px-4 py-1.5 rounded-2xl flex items-center gap-2">
+            <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 3"/></svg>
+            <span id="timerDisplay" class="font-display font-bold text-lg text-amber-900">60:00</span>
+          </div>
+          <button type="button" onclick="confirmFinishExam()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow btn-bounce">
+            Kumpulkan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Konten Soal & Navigasi -->
+    <div class="max-w-6xl w-full mx-auto flex-1 p-4 md:p-6 grid lg:grid-cols-12 gap-6 items-start">
+      <!-- Area Soal Utama -->
+      <div class="lg:col-span-8 glass-card rounded-3xl p-5 md:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span id="qNumberBadge" class="px-3.5 py-1.5 bg-sky-100 text-sky-800 font-display font-bold rounded-xl text-base">Soal No. 1</span>
+            <span id="qTypeBadge" class="px-3 py-1 bg-purple-100 text-purple-800 font-bold rounded-lg text-xs">Pilihan Ganda</span>
+          </div>
+          <label class="flex items-center gap-2 cursor-pointer bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
+            <input type="checkbox" id="raguCheckbox" onchange="toggleRagu()" class="w-4 h-4 accent-amber-500">
+            <span class="text-xs font-bold text-amber-800">Ragu-ragu</span>
+          </label>
+        </div>
+
+        <!-- Ilustrasi SVG Visual Soal -->
+        <div id="questionIllustration" class="w-full max-w-xs mx-auto mb-5 bg-gradient-to-br from-sky-50 to-amber-50 rounded-2xl p-3 border border-sky-100 flex items-center justify-center">
+        </div>
+
+        <!-- Teks Pertanyaan -->
+        <div id="questionText" class="text-lg md:text-xl font-bold text-slate-800 leading-relaxed mb-6">
+        </div>
+
+        <!-- Opsi Jawaban Dinamis -->
+        <div id="optionsContainer" class="space-y-3">
+        </div>
+
+        <!-- Tombol Navigasi Bawah -->
+        <div class="flex items-center justify-between gap-3 mt-8 pt-5 border-t border-slate-100">
+          <button type="button" id="prevBtn" onclick="navigateQuestion(-1)" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl flex items-center gap-2 disabled:opacity-40 btn-bounce">
+            <span>&larr; Sebelumnya</span>
+          </button>
+          <button type="button" id="nextBtn" onclick="navigateQuestion(1)" class="px-6 py-3 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-2xl flex items-center gap-2 shadow-md btn-bounce">
+            <span>Selanjutnya &rarr;</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Panel Nomor Soal -->
+      <div class="lg:col-span-4 glass-card rounded-3xl p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-slate-800">Navigasi Nomor Soal</h3>
+          <span id="answeredCounter" class="text-xs font-extrabold px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-full">0 / 30 Terjawab</span>
+        </div>
+        <div id="questionNavGrid" class="grid grid-cols-5 gap-2 mb-4">
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-[11px] font-semibold text-slate-600 pt-3 border-t border-slate-100">
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span>Dijawab</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span>Ragu</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span>Kosong</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: HASIL & SERTIFIKAT SKOR AKHIR SISWA                           -->
+  <!-- ===================================================================== -->
+  <div id="resultView" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-xl w-full p-7 md:p-9 text-center border-4 border-emerald-400">
+      <div class="w-20 h-20 mx-auto bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mb-4">
+        <svg class="w-12 h-12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <span class="px-3 py-1 bg-emerald-100 text-emerald-800 font-extrabold text-xs rounded-full uppercase">Ujian Selesai & Tersimpan</span>
+      <h2 class="text-2xl md:text-3xl font-bold text-slate-800 mt-2" id="resStudentName">NAMA SISWA</h2>
+      <p class="text-sm font-semibold text-slate-500 mb-6" id="resStudentClass">Kelas 6A • MIN 7 Cirebon</p>
+
+      <div class="bg-gradient-to-br from-sky-500 to-blue-600 text-white rounded-3xl p-6 mb-6 shadow-lg">
+        <p class="text-xs uppercase tracking-widest font-bold text-sky-100">Nilai Akhir ASAS Basa Sunda</p>
+        <p id="resTotalScore" class="text-6xl font-display font-bold my-2">100</p>
+        <p id="resSyncStatus" class="text-xs bg-white/20 inline-block px-3 py-1 rounded-full">Tersimpan di Perangkat</p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 mb-6 text-left">
+        <div class="bg-sky-50 p-3.5 rounded-2xl border border-sky-100">
+          <p class="text-xs text-slate-500 font-semibold">Pilihan Ganda</p>
+          <p id="resScorePG" class="text-lg font-extrabold text-sky-700">60 / 60</p>
+        </div>
+        <div class="bg-purple-50 p-3.5 rounded-2xl border border-purple-100">
+          <p class="text-xs text-slate-500 font-semibold">Benar / Salah</p>
+          <p id="resScoreBS" class="text-lg font-extrabold text-purple-700">20 / 20</p>
+        </div>
+        <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-100">
+          <p class="text-xs text-slate-500 font-semibold">Menjodohkan</p>
+          <p id="resScoreJD" class="text-lg font-extrabold text-amber-700">20 / 20</p>
+        </div>
+      </div>
+
+      <button type="button" onclick="resetToHome()" class="w-full py-3.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-2xl btn-bounce">
+        Selesai & Kembali ke Halaman Awal
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 4: DASHBOARD PROKTOR LENGKAP (REKAP, LOG & ANALISIS BUTIR)       -->
+  <!-- ===================================================================== -->
+  <div id="proctorView" class="hidden min-h-screen p-4 md:p-8">
+    <div class="max-w-6xl mx-auto space-y-6">
+      <div class="glass-card rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-extrabold text-sky-600 uppercase">Panel Monitoring Guru & Operator MIN 7 Cirebon</span>
+          <h2 class="text-2xl font-bold text-slate-800">Dashboard Hasil & Anti-Nyontek ASAS Basa Sunda</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="fetchDashboardFromServer()" class="px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-sm btn-bounce">Sinkronkan Server</button>
+          <button type="button" onclick="exportResultsCSV()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm btn-bounce">Unduh Excel (CSV)</button>
+          <button type="button" onclick="exitProctorDashboard()" class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl text-sm btn-bounce">Keluar</button>
+        </div>
+      </div>
+
+      <!-- Ringkasan Statistik -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-xs font-bold text-slate-500">Total Peserta Selesai</p>
+          <p id="statTotalPeserta" class="text-3xl font-display font-bold text-sky-600 mt-1">0</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-xs font-bold text-slate-500">Rata-Rata Nilai</p>
+          <p id="statRataNilai" class="text-3xl font-display font-bold text-emerald-600 mt-1">0</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-xs font-bold text-slate-500">Nilai Tertinggi</p>
+          <p id="statMaxNilai" class="text-3xl font-display font-bold text-amber-600 mt-1">0</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-xs font-bold text-slate-500">Total Pelanggaran</p>
+          <p id="statTotalPelanggaran" class="text-3xl font-display font-bold text-red-600 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Navigasi Tab Dashboard -->
+      <div class="flex flex-wrap gap-2">
+        <button type="button" id="tabBtnRekap" onclick="switchProctorTab('rekap')" class="px-5 py-2.5 rounded-xl font-bold text-sm bg-sky-600 text-white shadow">1. Rekap Nilai Siswa</button>
+        <button type="button" id="tabBtnLogs" onclick="switchProctorTab('logs')" class="px-5 py-2.5 rounded-xl font-bold text-sm bg-white text-slate-700 border border-slate-200">2. Log Pelanggaran</button>
+        <button type="button" id="tabBtnAnalisis" onclick="switchProctorTab('analisis')" class="px-5 py-2.5 rounded-xl font-bold text-sm bg-white text-slate-700 border border-slate-200">3. Analisis Butir Soal (30)</button>
+      </div>
+
+      <!-- Tab 1: Rekap Nilai -->
+      <div id="tabPanelRekap" class="glass-card rounded-3xl p-6 overflow-x-auto">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-bold text-slate-800">Daftar Nilai Peserta Ujian</h3>
+          <select id="filterRombelProctor" onchange="renderActiveProctorData()" class="px-3 py-1.5 border-2 border-slate-200 rounded-xl text-sm font-bold">
+            <option value="ALL">Semua Rombel (6A & 6B)</option>
+            <option value="6A">Kelas 6A</option>
+            <option value="6B">Kelas 6B</option>
+          </select>
+        </div>
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="bg-sky-600 text-white">
+              <th class="p-3 rounded-tl-xl">Waktu</th>
+              <th class="p-3">Rombel</th>
+              <th class="p-3">Nama Siswa</th>
+              <th class="p-3 text-center">PG (60)</th>
+              <th class="p-3 text-center">B/S (20)</th>
+              <th class="p-3 text-center">Jodoh (20)</th>
+              <th class="p-3 text-center">Nilai Akhir</th>
+              <th class="p-3 text-center rounded-tr-xl">Pelanggaran</th>
+            </tr>
+          </thead>
+          <tbody id="proctorResultsTable" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+
+      <!-- Tab 2: Log Pelanggaran -->
+      <div id="tabPanelLogs" class="hidden glass-card rounded-3xl p-6 overflow-x-auto">
+        <h3 class="text-lg font-bold text-red-700 mb-4">Catatan Aktivitas Pelanggaran Siswa</h3>
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="bg-red-600 text-white">
+              <th class="p-3 rounded-tl-xl">Waktu</th>
+              <th class="p-3">Rombel</th>
+              <th class="p-3">Nama Siswa</th>
+              <th class="p-3 text-center">Pelanggaran Ke</th>
+              <th class="p-3 rounded-tr-xl">Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="proctorLogsTable" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+
+      <!-- Tab 3: Analisis Butir Soal -->
+      <div id="tabPanelAnalisis" class="hidden glass-card rounded-3xl p-6 overflow-x-auto">
+        <h3 class="text-lg font-bold text-emerald-800 mb-4">Analisis Tingkat Kesukaran 30 Butir Soal</h3>
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="bg-emerald-600 text-white">
+              <th class="p-3 rounded-tl-xl">Kode</th>
+              <th class="p-3">Tipe</th>
+              <th class="p-3">Pertanyaan</th>
+              <th class="p-3 text-center">Kunci</th>
+              <th class="p-3 text-center">Menjawab Benar</th>
+              <th class="p-3 text-center rounded-tr-xl">Kategori</th>
+            </tr>
+          </thead>
+          <tbody id="proctorAnalisisTable" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT ENGINE (TERSTRUKTUR, ANTI-BUG & TERUJI)                    -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. DATABASE SISWA RESMI MIN 7 CIREBON TP 2026/2027
+    const STUDENTS_BY_ROMBEL = {
+      "6A": [
+        "ADLI PRATAMA PUTRA", "AJRIL IDOLFI MAHDI", "AQILA YASMIN OKTAVIANI",
+        "DAYU NAFIZHA AZZAHRA", "FAIDA USWATUN HASANAH", "FELISYA ANGELINA ISKANDAR",
+        "HAFIDZ FATAHILLAH", "JAYA ADE DIRJA", "MUHAMAD ARDAN ARSYAD",
+        "MUHAMAD DAFFA IBNU HAFIDZ", "MUHAMAD DEVAN AL GHOFARI", "MUHAMMAD ARIF",
+        "MUHAMMAD RIDHWAN", "NAVYA ALIFA MAHARANI", "RAFLI SYAFADZ",
+        "SANTI NURKOL BIYAH", "SHALSABILA", "SHIFA SHAFILA",
+        "SITI NUR MAULIDA SARI", "WAHYU RIZA RAMADHAN", "WARSANDI SYAHPUTRA"
+      ],
+      "6B": [
+        "AFIFA SHAVINA", "ALEX SUBUR JAYA", "ALVARO WIJAYANTO",
+        "ATHALLA SAKHI KHAIRA LUBNA", "DEVITA AGUSTIANI", "FLORA FELSIA MAHARANI",
+        "JAFAR SHAFWAN", "LARAS SUKMAWATI", "MOCH AKHSAN ALGHIFARI",
+        "MUHAMAD GILANG AZIZA TARA", "MUHAMMAD HAFIF QURRAHMAN", "NUEKE SULYSNODEDY",
+        "NUR SHAFWA AISYAH", "RADITYA NAUFAL DARY BAIYYU", "SHALSABILA AL MUNTADZ",
+        "SITI NURFAIZAH", "SULTAN ARGA SUKMAWIJAYA", "TSANIA ASMA MUTHMAINNAH",
+        "ULFAIRA NUR HAFIFA", "WIDIA OKTA"
+      ]
+    };
+
+    // 2. ILUSTRASI VEKTOR SVG CERAH TIAP SOAL
+    function getSvgIllustration(theme) {
+      const svgs = {
+        morning: `<svg viewBox="0 0 160 100" class="w-36 h-24"><rect width="160" height="100" rx="14" fill="#bae6fd"/><circle cx="80" cy="65" r="24" fill="#facc15"/><path d="M0 72 Q40 58 80 72 T160 72 L160 100 L0 100 Z" fill="#4ade80"/><path d="M80 25 V35 M48 38 L55 45 M112 38 L105 45" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/></svg>`,
+        eat: `<svg viewBox="0 0 160 100" class="w-36 h-24"><ellipse cx="80" cy="65" rx="48" ry="18" fill="#ffffff" stroke="#0284c7" stroke-width="4"/><circle cx="80" cy="56" r="18" fill="#fef08a"/><circle cx="65" cy="60" r="8" fill="#f97316"/><circle cx="95" cy="60" r="7" fill="#22c55e"/></svg>`,
+        apology: `<svg viewBox="0 0 160 100" class="w-36 h-24"><circle cx="55" cy="50" r="22" fill="#fde047"/><circle cx="105" cy="50" r="22" fill="#93c5fd"/><path d="M72 52 Q80 42 88 52" stroke="#ef4444" stroke-width="4" fill="none" stroke-linecap="round"/><text x="80" y="90" text-anchor="middle" font-size="12" font-weight="bold" fill="#0369a1">Silih Hapunten</text></svg>`,
+        family: `<svg viewBox="0 0 160 100" class="w-36 h-24"><circle cx="50" cy="40" r="15" fill="#fb923c"/><rect x="35" y="58" width="30" height="30" rx="8" fill="#38bdf8"/><circle cx="110" cy="42" r="14" fill="#f472b6"/><rect x="96" y="59" width="28" height="29" rx="8" fill="#a855f7"/></svg>`,
+        flag: `<svg viewBox="0 0 160 100" class="w-36 h-24"><rect x="35" y="20" width="90" height="30" fill="#ef4444"/><rect x="35" y="50" width="90" height="30" fill="#ffffff" stroke="#cbd5e1"/><rect x="30" y="15" width="5" height="75" fill="#64748b"/></svg>`,
+        number8: `<svg viewBox="0 0 160 100" class="w-36 h-24"><rect x="30" y="15" width="100" height="70" rx="16" fill="#fef08a" stroke="#eab308" stroke-width="3"/><text x="80" y="64" text-anchor="middle" font-size="42" font-weight="900" fill="#ca8a04">8</text></svg>`,
+        eye: `<svg viewBox="0 0 160 100" class="w-36 h-24"><path d="M25 50 Q80 12 135 50 Q80 88 25 50 Z" fill="#ffffff" stroke="#0284c7" stroke-width="4"/><circle cx="80" cy="50" r="16" fill="#0ea5e9"/><circle cx="80" cy="50" r="7" fill="#0f172a"/><circle cx="85" cy="45" r="3" fill="#ffffff"/></svg>`,
+        nose: `<svg viewBox="0 0 160 100" class="w-36 h-24"><circle cx="80" cy="50" r="36" fill="#fed7aa"/><path d="M80 30 L72 58 Q80 65 88 58" fill="none" stroke="#c2410c" stroke-width="4" stroke-linecap="round"/></svg>`,
+        fabel: `<svg viewBox="0 0 160 100" class="w-36 h-24"><circle cx="55" cy="55" r="20" fill="#fb923c"/><polygon points="40,38 45,22 55,35" fill="#fb923c"/><polygon points="70,38 65,22 55,35" fill="#fb923c"/><circle cx="108" cy="58" r="16" fill="#94a3b8"/><circle cx="100" cy="42" r="7" fill="#94a3b8"/><circle cx="116" cy="42" r="7" fill="#94a3b8"/></svg>`,
+        mountain: `<svg viewBox="0 0 160 100" class="w-36 h-24"><polygon points="20,85 75,25 135,85" fill="#16a34a"/><polygon points="62,40 75,25 90,40 75,46" fill="#e2e8f0"/><path d="M15 85 H145" stroke="#15803d" stroke-width="4"/></svg>`,
+        bandung: `<svg viewBox="0 0 160 100" class="w-36 h-24"><rect x="45" y="45" width="70" height="40" fill="#f8fafc" stroke="#0284c7" stroke-width="3"/><polygon points="40,45 80,25 120,45" fill="#0284c7"/><rect x="74" y="12" width="12" height="15" fill="#facc15"/></svg>`,
+        kujang: `<svg viewBox="0 0 160 100" class="w-36 h-24"><path d="M55 82 L65 65 C55 45 75 25 95 18 C85 38 92 55 78 68 L70 84 Z" fill="#94a3b8" stroke="#334155" stroke-width="3"/><circle cx="78" cy="42" r="3" fill="#ef4444"/><circle cx="82" cy="34" r="3" fill="#ef4444"/></svg>`,
+        angklung: `<svg viewBox="0 0 160 100" class="w-36 h-24"><rect x="45" y="20" width="6" height="65" fill="#ca8a04"/><rect x="109" y="20" width="6" height="65" fill="#ca8a04"/><rect x="40" y="32" width="80" height="5" fill="#eab308"/><rect x="40" y="72" width="80" height="5" fill="#eab308"/><rect x="62" y="15" width="10" height="58" fill="#fef08a" stroke="#a16207"/><rect x="86" y="26" width="10" height="47" fill="#fef08a" stroke="#a16207"/></svg>`,
+        suling: `<svg viewBox="0 0 160 100" class="w-36 h-24"><rect x="25" y="45" width="110" height="10" rx="5" fill="#eab308" stroke="#854d0e" stroke-width="2"/><circle cx="65" cy="50" r="2.5" fill="#422006"/><circle cx="80" cy="50" r="2.5" fill="#422006"/><circle cx="95" cy="50" r="2.5" fill="#422006"/><circle cx="110" cy="50" r="2.5" fill="#422006"/></svg>`,
+        pupuh: `<svg viewBox="0 0 160 100" class="w-36 h-24"><rect x="35" y="18" width="90" height="64" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="3"/><line x1="50" y1="35" x2="110" y2="35" stroke="#d97706" stroke-width="3"/><line x1="50" y1="50" x2="105" y2="50" stroke="#d97706" stroke-width="3"/><line x1="50" y1="65" x2="95" y2="65" stroke="#d97706" stroke-width="3"/></svg>`,
+        speech: `<svg viewBox="0 0 160 100" class="w-36 h-24"><rect x="55" y="55" width="50" height="32" rx="4" fill="#92400e"/><circle cx="80" cy="34" r="13" fill="#38bdf8"/><line x1="80" y1="47" x2="80" y2="55" stroke="#334155" stroke-width="4"/></svg>`,
+        chicken: `<svg viewBox="0 0 160 100" class="w-36 h-24"><ellipse cx="80" cy="60" rx="26" ry="20" fill="#fef3c7" stroke="#d97706" stroke-width="3"/><circle cx="98" cy="42" r="12" fill="#fef3c7" stroke="#d97706" stroke-width="3"/><polygon points="109,40 118,44 109,47" fill="#f97316"/><path d="M94 30 Q98 22 103 30" fill="#ef4444"/></svg>`,
+        puppy: `<svg viewBox="0 0 160 100" class="w-36 h-24"><circle cx="80" cy="54" r="24" fill="#d97706"/><ellipse cx="55" cy="52" rx="8" ry="16" fill="#92400e"/><ellipse cx="105" cy="52" rx="8" ry="16" fill="#92400e"/><circle cx="72" cy="48" r="3" fill="#0f172a"/><circle cx="88" cy="48" r="3" fill="#0f172a"/><circle cx="80" cy="58" r="4" fill="#0f172a"/></svg>`,
+        read: `<svg viewBox="0 0 160 100" class="w-36 h-24"><path d="M30 28 Q55 22 80 32 Q105 22 130 28 V76 Q105 70 80 80 Q55 70 30 76 Z" fill="#ffffff" stroke="#0284c7" stroke-width="3"/><line x1="80" y1="32" x2="80" y2="80" stroke="#0284c7" stroke-width="3"/></svg>`,
+        match: `<svg viewBox="0 0 160 100" class="w-36 h-24"><rect x="25" y="25" width="40" height="50" rx="8" fill="#bae6fd" stroke="#0284c7" stroke-width="3"/><rect x="95" y="25" width="40" height="50" rx="8" fill="#bbf7d0" stroke="#16a34a" stroke-width="3"/><path d="M65 50 H95" stroke="#f59e0b" stroke-width="4" stroke-dasharray="4 3"/></svg>`
+      };
+      return svgs[theme] || svgs.pupuh;
+    }
+
+    // 3. BANK SOAL RESMI (20 PG + 5 BENAR/SALAH + 5 MENJODOHKAN = 30 BUTIR)
+    const RAW_QUESTIONS = [
+      { id: "PG01", type: "PG", theme: "morning", text: "Lamun isuk-isuk panggih jeung babaturan, urang ngucapkeun....", options: [
+        { key: "A", text: "Wilujeng wengi" }, { key: "B", text: "Wilujeng siang" },
+        { key: "C", text: "Wilujeng enjing" }, { key: "D", text: "Wilujeng sonten" }
+      ], answer: "C" },
+      { id: "PG02", type: "PG", theme: "eat", text: "Kecap lemesna tina 'makan' pikeun ka batur anu saluhureun nyaéta....", options: [
+        { key: "A", text: "Tuang" }, { key: "B", text: "Neda" },
+        { key: "C", text: "Dahar" }, { key: "D", text: "Nyatu" }
+      ], answer: "A" },
+      { id: "PG03", type: "PG", theme: "apology", text: "Lamun urang boga salah ka batur, urang kudu ngucapkeun....", options: [
+        { key: "A", text: "Hatur nuhun" }, { key: "B", text: "Hapunten" },
+        { key: "C", text: "Punten" }, { key: "D", text: "Mangga" }
+      ], answer: "B" },
+      { id: "PG04", type: "PG", theme: "family", text: "Lanceuk bapa atawa lanceuk indung urang, disebutna....", options: [
+        { key: "A", text: "Uwa" }, { key: "B", text: "Emang" },
+        { key: "C", text: "Bibi" }, { key: "D", text: "Aki" }
+      ], answer: "A" },
+      { id: "PG05", type: "PG", theme: "family", text: "Adina indung atawa bapa urang anu awéwé, disebutna....", options: [
+        { key: "A", text: "Uwa" }, { key: "B", text: "Paman" },
+        { key: "C", text: "Bibi" }, { key: "D", text: "Nini" }
+      ], answer: "C" },
+      { id: "PG06", type: "PG", theme: "flag", text: "Warna bendera Indonésia téh nyaéta beureum jeung....", options: [
+        { key: "A", text: "Hideung" }, { key: "B", text: "Héjo" },
+        { key: "C", text: "Konéng" }, { key: "D", text: "Bodas" }
+      ], answer: "D" },
+      { id: "PG07", type: "PG", theme: "number8", text: "Angka 'Dalapan' dina basa Indonésia sarua jeung angka....", options: [
+        { key: "A", text: "Tujuh (7)" }, { key: "B", text: "Delapan (8)" },
+        { key: "C", text: "Sembilan (9)" }, { key: "D", text: "Sepuluh (10)" }
+      ], answer: "B" },
+      { id: "PG08", type: "PG", theme: "eye", text: "Basa lemesna tina anggota awak 'Mata' nyaéta....", options: [
+        { key: "A", text: "Soca" }, { key: "B", text: "Pangambung" },
+        { key: "C", text: "Cepil" }, { key: "D", text: "Lambéy" }
+      ], answer: "A" },
+      { id: "PG09", type: "PG", theme: "nose", text: "Basa lemesna tina 'Hidung' nyaéta....", options: [
+        { key: "A", text: "Soca" }, { key: "B", text: "Pangambung" },
+        { key: "C", text: "Cepil" }, { key: "D", text: "Mastaka" }
+      ], answer: "B" },
+      { id: "PG10", type: "PG", theme: "fabel", text: "Carita anu palakuna sasatoan tapi paripolahna kawas jelema disebut dongéng....", options: [
+        { key: "A", text: "Fabel" }, { key: "B", text: "Légénda" },
+        { key: "C", text: "Mite" }, { key: "D", text: "Sagé" }
+      ], answer: "A" },
+      { id: "PG11", type: "PG", theme: "mountain", text: "Carita 'Sangkuriang' jeung 'Tangkuban Parahu' kaasup kana dongéng....", options: [
+        { key: "A", text: "Fabel" }, { key: "B", text: "Sasakala (Légénda)" },
+        { key: "C", text: "Babad" }, { key: "D", text: "Mite" }
+      ], answer: "B" },
+      { id: "PG12", type: "PG", theme: "bandung", text: "Ibu Kota Provinsi Jawa Barat nyaéta....", options: [
+        { key: "A", text: "Bogor" }, { key: "B", text: "Cirebon" },
+        { key: "C", text: "Bandung" }, { key: "D", text: "Tasikmalaya" }
+      ], answer: "C" },
+      { id: "PG13", type: "PG", theme: "kujang", text: "Pakarang tradisional ti tatar Sunda disebutna....", options: [
+        { key: "A", text: "Keris" }, { key: "B", text: "Golok" },
+        { key: "C", text: "Kujang" }, { key: "D", text: "Rencong" }
+      ], answer: "C" },
+      { id: "PG14", type: "PG", theme: "angklung", text: "Alat musik tradisional Sunda anu dijieun tina awi tur dimaénkeun ku cara digoyang/digeolkeun nyaéta....", options: [
+        { key: "A", text: "Suling" }, { key: "B", text: "Kacapi" },
+        { key: "C", text: "Kendang" }, { key: "D", text: "Angklung" }
+      ], answer: "D" },
+      { id: "PG15", type: "PG", theme: "suling", text: "Suling dimaénkeun ku cara....", options: [
+        { key: "A", text: "Ditabuh" }, { key: "B", text: "Ditiup" },
+        { key: "C", text: "Dipetik" }, { key: "D", text: "Digésék" }
+      ], answer: "B" },
+      { id: "PG16", type: "PG", theme: "pupuh", text: "Puisi tradisional Sunda anu kauger ku guru lagu jeung guru wilangan disebut....", options: [
+        { key: "A", text: "Sajak" }, { key: "B", text: "Pupuh" },
+        { key: "C", text: "Sisindiran" }, { key: "D", text: "Mantra" }
+      ], answer: "B" },
+      { id: "PG17", type: "PG", theme: "pupuh", text: "Jumlah pupuh di Sunda sadayana aya... rupa.", options: [
+        { key: "A", text: "15" }, { key: "B", text: "16" },
+        { key: "C", text: "17" }, { key: "D", text: "18" }
+      ], answer: "C" },
+      { id: "PG18", type: "PG", theme: "speech", text: "Kegiatan nyarita di hareupeun balaréa (orang banyak) kalayan tujuan nepikeun hiji hal disebut....", options: [
+        { key: "A", text: "Dongéng" }, { key: "B", text: "Pupuh" },
+        { key: "C", text: "Biantara (Pidato)" }, { key: "D", text: "Paguneman" }
+      ], answer: "C" },
+      { id: "PG19", type: "PG", theme: "chicken", text: "Sato anu biasana ngahasilkeun endog jeung daging keur didahar ku manusa nyaéta....", options: [
+        { key: "A", text: "Ucing" }, { key: "B", text: "Hayam" },
+        { key: "C", text: "Kuda" }, { key: "D", text: "Gajah" }
+      ], answer: "B" },
+      { id: "PG20", type: "PG", theme: "puppy", text: "Anak anjing dina basa Sunda disebutna....", options: [
+        { key: "A", text: "Kirik / Kicik" }, { key: "B", text: "Bilatung" },
+        { key: "C", text: "Nénér" }, { key: "D", text: "Ciak" }
+      ], answer: "A" },
+
+      { id: "BS01", type: "BS", theme: "read", text: "Pernyataan Benar / Salah: \"Basa lemesna tina 'Maca' nyaéta 'Maos'.\"", options: [
+        { key: "Benar", text: "BENAR (Kalimah Luyu / Bener)" },
+        { key: "Salah", text: "SALAH (Kalimah Teu Luyu / Salah)" }
+      ], answer: "Benar" },
+      { id: "BS02", type: "BS", theme: "angklung", text: "Pernyataan Benar / Salah: \"Angklung téh alat musik anu dijieunna tina beusi.\"", options: [
+        { key: "Benar", text: "BENAR (Kalimah Luyu / Bener)" },
+        { key: "Salah", text: "SALAH (Kalimah Teu Luyu / Salah)" }
+      ], answer: "Salah" },
+      { id: "BS03", type: "BS", theme: "fabel", text: "Pernyataan Benar / Salah: \"Dongéng 'Sato jeung Monyét' kaasup kana wangun fabel.\"", options: [
+        { key: "Benar", text: "BENAR (Kalimah Luyu / Bener)" },
+        { key: "Salah", text: "SALAH (Kalimah Teu Luyu / Salah)" }
+      ], answer: "Benar" },
+      { id: "BS04", type: "BS", theme: "apology", text: "Pernyataan Benar / Salah: \"Kecap 'Hatur nuhun' diucapkeun nalika urang dibéré hadiah atawa pitulung.\"", options: [
+        { key: "Benar", text: "BENAR (Kalimah Luyu / Bener)" },
+        { key: "Salah", text: "SALAH (Kalimah Teu Luyu / Salah)" }
+      ], answer: "Benar" },
+      { id: "BS05", type: "BS", theme: "pupuh", text: "Pernyataan Benar / Salah: \"Pupuh di Sunda téh jumlahna aya 10 rupa.\"", options: [
+        { key: "Benar", text: "BENAR (Kalimah Luyu / Bener)" },
+        { key: "Salah", text: "SALAH (Kalimah Teu Luyu / Salah)" }
+      ], answer: "Salah" },
+
+      { id: "JD01", type: "JODOH", theme: "match", text: "Jodohkeun kecap di handap ieu jeung harti anu luyu: \"CEPIL\"", options: [
+        { key: "A", text: "Sato anu sok kongkorongok unggal subuh" },
+        { key: "B", text: "Anggota awak paranti ngadéngé" },
+        { key: "C", text: "Pakakas (alat) keur meresihan runtah jeung kekebul" },
+        { key: "D", text: "Paranti diuk atawa ngampar di handap (tikar)" },
+        { key: "E", text: "Sato anu sok dipaké ngabajak sawah" }
+      ], answer: "B" },
+      { id: "JD02", type: "JODOH", theme: "match", text: "Jodohkeun kecap di handap ieu jeung harti anu luyu: \"SAMAK\"", options: [
+        { key: "A", text: "Sato anu sok kongkorongok unggal subuh" },
+        { key: "B", text: "Anggota awak paranti ngadéngé" },
+        { key: "C", text: "Pakakas (alat) keur meresihan runtah jeung kekebul" },
+        { key: "D", text: "Paranti diuk atawa ngampar di handap (tikar)" },
+        { key: "E", text: "Sato anu sok dipaké ngabajak sawah" }
+      ], answer: "D" },
+      { id: "JD03", type: "JODOH", theme: "chicken", text: "Jodohkeun kecap di handap ieu jeung harti anu luyu: \"HAYAM\"", options: [
+        { key: "A", text: "Sato anu sok kongkorongok unggal subuh" },
+        { key: "B", text: "Anggota awak paranti ngadéngé" },
+        { key: "C", text: "Pakakas (alat) keur meresihan runtah jeung kekebul" },
+        { key: "D", text: "Paranti diuk atawa ngampar di handap (tikar)" },
+        { key: "E", text: "Sato anu sok dipaké ngabajak sawah" }
+      ], answer: "A" },
+      { id: "JD04", type: "JODOH", theme: "match", text: "Jodohkeun kecap di handap ieu jeung harti anu luyu: \"MUNDING\"", options: [
+        { key: "A", text: "Sato anu sok kongkorongok unggal subuh" },
+        { key: "B", text: "Anggota awak paranti ngadéngé" },
+        { key: "C", text: "Pakakas (alat) keur meresihan runtah jeung kekebul" },
+        { key: "D", text: "Paranti diuk atawa ngampar di handap (tikar)" },
+        { key: "E", text: "Sato anu sok dipaké ngabajak sawah" }
+      ], answer: "E" },
+      { id: "JD05", type: "JODOH", theme: "match", text: "Jodohkeun kecap di handap ieu jeung harti anu luyu: \"SAPU\"", options: [
+        { key: "A", text: "Sato anu sok kongkorongok unggal subuh" },
+        { key: "B", text: "Anggota awak paranti ngadéngé" },
+        { key: "C", text: "Pakakas (alat) keur meresihan runtah jeung kekebul" },
+        { key: "D", text: "Paranti diuk atawa ngampar di handap (tikar)" },
+        { key: "E", text: "Sato anu sok dipaké ngabajak sawah" }
+      ], answer: "C" }
+    ];
+
+    // 4. STATE APLIKASI
+    let examQuestions = [];
+    let currentIdx = 0;
+    let userAnswers = {};
+    let raguFlags = {};
+    let currentStudent = null;
+    let sessionId = "";
+    let violationCount = 0;
+    let lastViolationTs = 0;
+    let isExamActive = false;
+    let isLocked = false;
+    let timeRemainingSec = 60 * 60;
+    let timerInterval = null;
+    let examStartTime = null;
+    let gasBackendUrl = localStorage.getItem("cbt_sunda_gas_url") || "";
+    let cachedDashboardData = { hasil: [], logs: [] };
+
+    // Inisialisasi
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("gasUrlInput").value = gasBackendUrl;
+      updateGasStatusBadge();
+    });
+
+    // Custom Dialog Helper (Bebas native alert/confirm)
+    function showDialog({ title, message, type = "info", confirmText = "OK", cancelText = null, onConfirm = null }) {
+      const modal = document.getElementById("customDialogModal");
+      const titleEl = document.getElementById("dialogTitle");
+      const msgEl = document.getElementById("dialogMessage");
+      const btnBox = document.getElementById("dialogButtons");
+      const iconBox = document.getElementById("dialogIconBox");
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      btnBox.innerHTML = "";
+
+      if (type === "warn") {
+        iconBox.className = "w-16 h-16 mx-auto bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mb-3";
+      } else if (type === "success") {
+        iconBox.className = "w-16 h-16 mx-auto bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mb-3";
+      } else {
+        iconBox.className = "w-16 h-16 mx-auto bg-sky-100 text-sky-600 rounded-full flex items-center justify-center mb-3";
+      }
+
+      if (cancelText) {
+        const cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl text-sm";
+        cancelBtn.textContent = cancelText;
+        cancelBtn.onclick = () => modal.classList.add("hidden");
+        btnBox.appendChild(cancelBtn);
+      }
+
+      const okBtn = document.createElement("button");
+      okBtn.type = "button";
+      okBtn.className = "px-6 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-sm shadow";
+      okBtn.textContent = confirmText;
+      okBtn.onclick = () => {
+        modal.classList.add("hidden");
+        if (onConfirm) onConfirm();
+      };
+      btnBox.appendChild(okBtn);
+
+      modal.classList.remove("hidden");
+    }
+
+    function populateStudentDropdown() {
+      const rombel = document.getElementById("rombelSelect").value;
+      const studentSelect = document.getElementById("studentSelect");
+      studentSelect.innerHTML = "";
+
+      if (!rombel || !STUDENTS_BY_ROMBEL[rombel]) {
+        studentSelect.disabled = true;
+        studentSelect.classList.add("bg-slate-100");
+        studentSelect.classList.remove("bg-sky-50");
+        studentSelect.innerHTML = `<option value="">-- Pilih Rombel Terlebih Dahulu --</option>`;
+        return;
+      }
+
+      studentSelect.disabled = false;
+      studentSelect.classList.remove("bg-slate-100");
+      studentSelect.classList.add("bg-sky-50");
+      studentSelect.innerHTML = `<option value="">-- Pilih Nama Anda (${STUDENTS_BY_ROMBEL[rombel].length} Siswa) --</option>`;
+
+      STUDENTS_BY_ROMBEL[rombel].forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        studentSelect.appendChild(opt);
+      });
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function validateAndStartExam() {
+      const rombel = document.getElementById("rombelSelect").value;
+      const nama = document.getElementById("studentSelect").value;
+      const token = document.getElementById("tokenInput").value.trim().toUpperCase();
+
+      if (!rombel) {
+        showDialog({ title: "Rombel Belum Dipilih", message: "Silakan pilih Rombongan Belajar (Kelas 6A atau 6B) terlebih dahulu.", type: "warn" });
+        return;
+      }
+      if (!nama) {
+        showDialog({ title: "Nama Belum Dipilih", message: "Silakan pilih Nama Lengkap Anda dari daftar kelas.", type: "warn" });
+        return;
+      }
+      if (token !== "SUNDA6") {
+        showDialog({ title: "Token Ujian Salah", message: "Token yang Anda masukkan tidak sesuai. Gunakan token resmi: SUNDA6", type: "warn" });
+        return;
+      }
+
+      startExamSession(rombel, nama);
+    }
+
+    function startExamSession(rombel, nama) {
+      currentStudent = { rombel, nama };
+      sessionId = "SES-" + Date.now().toString(36).toUpperCase();
+      violationCount = 0;
+      lastViolationTs = 0;
+      userAnswers = {};
+      raguFlags = {};
+      currentIdx = 0;
+      timeRemainingSec = 60 * 60;
+      examStartTime = Date.now();
+      isLocked = false;
+
+      const pg = shuffleArray(RAW_QUESTIONS.filter(q => q.type === "PG")).map(q => ({
+        ...q, options: shuffleArray(q.options)
+      }));
+      const bs = shuffleArray(RAW_QUESTIONS.filter(q => q.type === "BS"));
+      const jd = shuffleArray(RAW_QUESTIONS.filter(q => q.type === "JODOH")).map(q => ({
+        ...q, options: shuffleArray(q.options)
+      }));
+      examQuestions = [...pg, ...bs, ...jd];
+
+      requestFullscreenSafe();
+      setupWatermark(`${nama} (${rombel}) - MIN 7 CIREBON`);
+
+      document.getElementById("examRombelBadge").textContent = rombel;
+      document.getElementById("examStudentName").textContent = nama;
+      document.getElementById("headerViolationCount").textContent = "0/3";
+      document.getElementById("headerViolationCount").className = "font-bold text-emerald-600";
+
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("examView").classList.remove("hidden");
+
+      // Beri jeda 1 detik sebelum mengaktifkan sensor blur agar transisi fullscreen tidak terhitung pelanggaran
+      setTimeout(() => { isExamActive = true; }, 1000);
+
+      renderQuestion();
+      renderNavGrid();
+      startTimer();
+    }
+
+    function setupWatermark(text) {
+      const wm = document.getElementById("watermarkOverlay");
+      const svgWm = `<svg xmlns='http://www.w3.org/2000/svg' width='340' height='190'><text x='15' y='95' fill='#0f172a' font-size='14' font-weight='bold' font-family='sans-serif' transform='rotate(-22 150 90)'>${text}</text></svg>`;
+      wm.style.backgroundImage = `url("data:image/svg+xml;utf8,${encodeURIComponent(svgWm)}")`;
+      wm.classList.remove("hidden");
+    }
+
+    function requestFullscreenSafe() {
+      const el = document.documentElement;
+      if (el.requestFullscreen) {
+        el.requestFullscreen().catch(() => {});
+      }
+    }
+
+    // 5. PROCTORING & ANTI-NYONTEK ENGINE (DENGAN DEBOUNCE ANTI DOUBLE-COUNT)
+    function playAlarmSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.22, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (e) {}
+    }
+
+    function triggerViolation(reason) {
+      if (!isExamActive || isLocked) return;
+      const now = Date.now();
+      // Cegah double-counting jika visibilitychange & blur terjadi bersamaan (< 1.5 detik)
+      if (now - lastViolationTs < 1500) return;
+      lastViolationTs = now;
+
+      violationCount++;
+      playAlarmSound();
+
+      document.getElementById("headerViolationCount").textContent = `${violationCount}/3`;
+      document.getElementById("headerViolationCount").className = "font-bold text-red-600";
+      document.getElementById("violationCountDisplay").textContent = violationCount;
+      document.getElementById("violationReasonText").textContent = reason;
+
+      if (violationCount >= 3) {
+        isLocked = true;
+        document.getElementById("normalResumeBox").classList.add("hidden");
+        document.getElementById("lockoutPinBox").classList.remove("hidden");
+      } else {
+        document.getElementById("normalResumeBox").classList.remove("hidden");
+        document.getElementById("lockoutPinBox").classList.add("hidden");
+      }
+
+      document.getElementById("violationModal").classList.remove("hidden");
+
+      // Simpan Log Lokal
+      const logEntry = {
+        timestamp: new Date().toLocaleString("id-ID"),
+        sessionId,
+        rombel: currentStudent.rombel,
+        nama: currentStudent.nama,
+        ke: violationCount,
+        jenis: reason,
+        keterangan: "Tercatat otomatis oleh sistem"
+      };
+      const localLogs = JSON.parse(localStorage.getItem("cbt_sunda_logs") || "[]");
+      localLogs.push(logEntry);
+      localStorage.setItem("cbt_sunda_logs", JSON.stringify(localLogs));
+
+      // Kirim ke Backend GAS (menggunakan text/plain agar bebas CORS preflight)
+      if (gasBackendUrl) {
+        fetch(gasBackendUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            type: "violation",
+            sessionId,
+            rombel: currentStudent.rombel,
+            nama: currentStudent.nama,
+            count: violationCount,
+            reason
+          })
+        }).catch(() => {});
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && isExamActive) {
+        triggerViolation("Siswa berpindah tab browser atau meminimalkan layar ujian!");
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      if (isExamActive) {
+        triggerViolation("Fokus layar ujian hilang (membuka aplikasi atau notifikasi lain)!");
+      }
+    });
+
+    document.addEventListener("contextmenu", e => {
+      if (isExamActive) e.preventDefault();
+    });
+
+    document.addEventListener("keydown", e => {
+      if (!isExamActive) return;
+      if ((e.ctrlKey && ["c", "v", "u", "s", "p"].includes(e.key.toLowerCase())) || e.key === "F12") {
+        e.preventDefault();
+        triggerViolation("Mencoba menggunakan pintasan keyboard terlarang!");
+      }
+    });
+
+    function resumeExamFullscreen() {
+      requestFullscreenSafe();
+      document.getElementById("violationModal").classList.add("hidden");
+    }
+
+    function unlockWithPin() {
+      const pin = document.getElementById("proctorUnlockPin").value.trim().toUpperCase();
+      const errEl = document.getElementById("unlockPinError");
+      if (pin === "2026" || pin === "MIN7CRB") {
+        errEl.classList.add("hidden");
+        isLocked = false;
+        violationCount = 2;
+        document.getElementById("headerViolationCount").textContent = "2/3";
+        document.getElementById("proctorUnlockPin").value = "";
+        resumeExamFullscreen();
+      } else {
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    // 6. RENDER SOAL & NAVIGASI
+    function renderQuestion() {
+      const q = examQuestions[currentIdx];
+      document.getElementById("qNumberBadge").textContent = `Soal No. ${currentIdx + 1}`;
+      const typeLabels = { PG: "Pilihan Ganda", BS: "Benar / Salah", JODOH: "Menjodohkan" };
+      document.getElementById("qTypeBadge").textContent = typeLabels[q.type];
+      document.getElementById("raguCheckbox").checked = !!raguFlags[q.id];
+
+      document.getElementById("questionIllustration").innerHTML = getSvgIllustration(q.theme);
+      document.getElementById("questionText").textContent = q.text;
+
+      const optContainer = document.getElementById("optionsContainer");
+      optContainer.innerHTML = "";
+      const labels = ["A", "B", "C", "D", "E"];
+
+      q.options.forEach((opt, i) => {
+        const isSelected = userAnswers[q.id] === opt.key;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `option-card w-full text-left p-4 rounded-2xl border-2 flex items-center gap-3.5 font-semibold ${
+          isSelected ? "option-selected" : "bg-white border-slate-200 text-slate-700"
+        }`;
+        btn.onclick = () => selectAnswer(q.id, opt.key);
+
+        const badgeText = q.type === "BS" ? (opt.key === "Benar" ? "✓" : "✕") : labels[i];
+        btn.innerHTML = `
+          <span class="opt-badge w-9 h-9 rounded-xl bg-sky-100 text-sky-800 font-extrabold flex items-center justify-center shrink-0">
+            ${badgeText}
+          </span>
+          <span class="text-base">${opt.text}</span>
+        `;
+        optContainer.appendChild(btn);
+      });
+
+      document.getElementById("prevBtn").disabled = currentIdx === 0;
+      const nextBtn = document.getElementById("nextBtn");
+      if (currentIdx === examQuestions.length - 1) {
+        nextBtn.innerHTML = `<span>Selesai & Kumpulkan ✓</span>`;
+        nextBtn.className = "px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl flex items-center gap-2 shadow-md btn-bounce";
+        nextBtn.onclick = confirmFinishExam;
+      } else {
+        nextBtn.innerHTML = `<span>Selanjutnya &rarr;</span>`;
+        nextBtn.className = "px-6 py-3 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-2xl flex items-center gap-2 shadow-md btn-bounce";
+        nextBtn.onclick = () => navigateQuestion(1);
+      }
+    }
+
+    function selectAnswer(qId, key) {
+      userAnswers[qId] = key;
+      renderQuestion();
+      renderNavGrid();
+    }
+
+    function toggleRagu() {
+      const qId = examQuestions[currentIdx].id;
+      raguFlags[qId] = document.getElementById("raguCheckbox").checked;
+      renderNavGrid();
+    }
+
+    function navigateQuestion(delta) {
+      const next = currentIdx + delta;
+      if (next >= 0 && next < examQuestions.length) {
+        currentIdx = next;
+        renderQuestion();
+        renderNavGrid();
+      }
+    }
+
+    function renderNavGrid() {
+      const grid = document.getElementById("questionNavGrid");
+      grid.innerHTML = "";
+      let answeredCount = 0;
+
+      examQuestions.forEach((q, idx) => {
+        const hasAns = !!userAnswers[q.id];
+        if (hasAns) answeredCount++;
+        const isRagu = !!raguFlags[q.id];
+        const isCurrent = idx === currentIdx;
+
+        let colorClass = "bg-slate-100 text-slate-700 border-slate-200";
+        if (isRagu) colorClass = "bg-amber-400 text-slate-900 border-amber-500";
+        else if (hasAns) colorClass = "bg-emerald-500 text-white border-emerald-600";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = idx + 1;
+        btn.className = `h-10 rounded-xl font-bold text-sm border-2 transition ${colorClass} ${isCurrent ? "ring-2 ring-sky-500 ring-offset-2" : ""}`;
+        btn.onclick = () => { currentIdx = idx; renderQuestion(); renderNavGrid(); };
+        grid.appendChild(btn);
+      });
+
+      document.getElementById("answeredCounter").textContent = `${answeredCount} / 30 Terjawab`;
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timeRemainingSec--;
+        const m = Math.floor(timeRemainingSec / 60).toString().padStart(2, "0");
+        const s = (timeRemainingSec % 60).toString().padStart(2, "0");
+        document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+        if (timeRemainingSec <= 0) {
+          clearInterval(timerInterval);
+          submitExam(true);
+        }
+      }, 1000);
+    }
+
+    function confirmFinishExam() {
+      const answered = Object.keys(userAnswers).length;
+      const msg = answered < 30
+        ? `Baru ${answered} dari 30 soal yang dijawab. Yakin ingin mengumpulkan jawaban ujian sekarang?`
+        : "Semua 30 soal sudah terjawab. Kumpulkan jawaban ujian sekarang?";
+      showDialog({
+        title: "Konfirmasi Pengumpulan Ujian",
+        message: msg,
+        type: "warn",
+        confirmText: "Ya, Kumpulkan Sekarang",
+        cancelText: "Periksa Lagi",
+        onConfirm: () => submitExam(false)
+      });
+    }
+
+    function submitExam(isAutoTimeout) {
+      isExamActive = false;
+      clearInterval(timerInterval);
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+
+      let skorPG = 0, skorBS = 0, skorJD = 0;
+      RAW_QUESTIONS.forEach(q => {
+        if (userAnswers[q.id] === q.answer) {
+          if (q.type === "PG") skorPG += 3;
+          else if (q.type === "BS") skorBS += 4;
+          else if (q.type === "JODOH") skorJD += 4;
+        }
+      });
+      const nilaiAkhir = skorPG + skorBS + skorJD;
+      const durationSec = Math.round((Date.now() - examStartTime) / 1000);
+
+      const record = {
+        timestamp: new Date().toLocaleString("id-ID"),
+        sessionId,
+        rombel: currentStudent.rombel,
+        nama: currentStudent.nama,
+        skorPG,
+        skorBS,
+        skorJodoh: skorJD,
+        nilaiAkhir,
+        pelanggaran: violationCount,
+        durationSec,
+        answers: userAnswers
+      };
+
+      const localHistory = JSON.parse(localStorage.getItem("cbt_sunda_results") || "[]");
+      localHistory.push(record);
+      localStorage.setItem("cbt_sunda_results", JSON.stringify(localHistory));
+
+      document.getElementById("watermarkOverlay").classList.add("hidden");
+      document.getElementById("examView").classList.add("hidden");
+      document.getElementById("resultView").classList.remove("hidden");
+
+      document.getElementById("resStudentName").textContent = currentStudent.nama;
+      document.getElementById("resStudentClass").textContent = `Kelas ${currentStudent.rombel} • MIN 7 Cirebon`;
+      document.getElementById("resTotalScore").textContent = nilaiAkhir;
+      document.getElementById("resScorePG").textContent = `${skorPG} / 60`;
+      document.getElementById("resScoreBS").textContent = `${skorBS} / 20`;
+      document.getElementById("resScoreJD").textContent = `${skorJD} / 20`;
+
+      if (gasBackendUrl) {
+        document.getElementById("resSyncStatus").textContent = "Mengirim nilai ke Google Sheets...";
+        fetch(gasBackendUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            type: "submit",
+            sessionId,
+            rombel: currentStudent.rombel,
+            nama: currentStudent.nama,
+            status: isAutoTimeout ? "Waktu Habis" : "Selesai",
+            violations: violationCount,
+            durationSec,
+            answers: userAnswers
+          })
+        }).then(() => {
+          document.getElementById("resSyncStatus").textContent = "✓ Berhasil Terkirim ke Server Google Sheets";
+        }).catch(() => {
+          document.getElementById("resSyncStatus").textContent = "Tersimpan di Perangkat (Mode Lokal)";
+        });
+      }
+    }
+
+    function resetToHome() {
+      document.getElementById("resultView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+      document.getElementById("rombelSelect").value = "";
+      populateStudentDropdown();
+    }
+
+    // 7. PANEL PENGAWAS & DASHBOARD PROKTOR
+    function toggleProctorModal(show) {
+      document.getElementById("proctorLoginErr").classList.add("hidden");
+      document.getElementById("proctorLoginModal").classList.toggle("hidden", !show);
+    }
+
+    function updateGasStatusBadge() {
+      const badge = document.getElementById("gasStatusBadge");
+      if (gasBackendUrl) {
+        badge.textContent = "URL Backend Terpasang";
+        badge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
+      } else {
+        badge.textContent = "Mode Penyimpanan Lokal";
+        badge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800";
+      }
+    }
+
+    async function saveAndTestGasUrl() {
+      const url = document.getElementById("gasUrlInput").value.trim();
+      gasBackendUrl = url;
+      localStorage.setItem("cbt_sunda_gas_url", url);
+      updateGasStatusBadge();
+      if (!url) return;
+
+      const badge = document.getElementById("gasStatusBadge");
+      badge.textContent = "Menguji koneksi...";
+      try {
+        const res = await fetch(`${url}?action=ping`);
+        const data = await res.json();
+        if (data.status === "online") {
+          badge.textContent = "✓ Terhubung ke Backend GAS!";
+          badge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
+        } else {
+          badge.textContent = "URL Tersimpan (Respons tidak dikenal)";
+        }
+      } catch (e) {
+        badge.textContent = "URL Tersimpan (Pastikan akses deploy: Anyone)";
+      }
+    }
+
+    function enterProctorDashboard() {
+      const pin = document.getElementById("dashboardPinInput").value.trim().toUpperCase();
+      const errEl = document.getElementById("proctorLoginErr");
+      if (pin !== "2026" && pin !== "MIN7CRB") {
+        errEl.classList.remove("hidden");
+        return;
+      }
+      errEl.classList.add("hidden");
+      document.getElementById("dashboardPinInput").value = "";
+      toggleProctorModal(false);
+
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("proctorView").classList.remove("hidden");
+
+      cachedDashboardData = {
+        hasil: JSON.parse(localStorage.getItem("cbt_sunda_results") || "[]"),
+        logs: JSON.parse(localStorage.getItem("cbt_sunda_logs") || "[]")
+      };
+      renderActiveProctorData();
+      if (gasBackendUrl) fetchDashboardFromServer();
+    }
+
+    function exitProctorDashboard() {
+      document.getElementById("proctorView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    }
+
+    async function fetchDashboardFromServer() {
+      if (!gasBackendUrl) {
+        showDialog({ title: "Mode Lokal Aktif", message: "URL Backend Google Apps Script belum diatur. Menampilkan data dari penyimpanan perangkat ini.", type: "info" });
+        return;
+      }
+      try {
+        const res = await fetch(`${gasBackendUrl}?action=getDashboard`);
+        const data = await res.json();
+        if (data.status === "success") {
+          cachedDashboardData = {
+            hasil: data.hasil || [],
+            logs: data.logs || []
+          };
+          renderActiveProctorData();
+          showDialog({ title: "Sinkronisasi Berhasil", message: `Berhasil memuat ${cachedDashboardData.hasil.length} data hasil ujian dari Google Sheets.`, type: "success" });
+        }
+      } catch (e) {
+        showDialog({ title: "Gagal Sinkronisasi", message: "Tidak dapat terhubung ke Google Apps Script. Pastikan URL Web App benar dan akses diatur ke 'Anyone'.", type: "warn" });
+      }
+    }
+
+    function switchProctorTab(tab) {
+      const tabs = ["rekap", "logs", "analisis"];
+      tabs.forEach(t => {
+        const btn = document.getElementById("tabBtn" + t.charAt(0).toUpperCase() + t.slice(1));
+        const panel = document.getElementById("tabPanel" + t.charAt(0).toUpperCase() + t.slice(1));
+        if (t === tab) {
+          btn.className = "px-5 py-2.5 rounded-xl font-bold text-sm bg-sky-600 text-white shadow";
+          panel.classList.remove("hidden");
+        } else {
+          btn.className = "px-5 py-2.5 rounded-xl font-bold text-sm bg-white text-slate-700 border border-slate-200";
+          panel.classList.add("hidden");
+        }
+      });
+    }
+
+    function renderActiveProctorData() {
+      const filterRombel = document.getElementById("filterRombelProctor").value;
+      const allHasil = cachedDashboardData.hasil || [];
+      const filteredHasil = filterRombel === "ALL" ? allHasil : allHasil.filter(x => x.rombel === filterRombel);
+
+      // Render Tabel Hasil
+      const tbody = document.getElementById("proctorResultsTable");
+      tbody.innerHTML = "";
+      let sum = 0, max = 0, totalViol = 0;
+
+      if (filteredHasil.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-400 font-semibold">Belum ada data peserta yang menyelesaikan ujian.</td></tr>`;
+      } else {
+        filteredHasil.forEach(item => {
+          const nilai = Number(item.nilaiAkhir || 0);
+          const pel = Number(item.pelanggaran || 0);
+          sum += nilai;
+          if (nilai > max) max = nilai;
+          totalViol += pel;
+
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-sky-50/60";
+          tr.innerHTML = `
+            <td class="p-3 text-xs text-slate-500">${item.timestamp || "-"}</td>
+            <td class="p-3 font-bold">${item.rombel}</td>
+            <td class="p-3 font-bold text-slate-800">${item.nama}</td>
+            <td class="p-3 text-center">${item.skorPG}</td>
+            <td class="p-3 text-center">${item.skorBS}</td>
+            <td class="p-3 text-center">${item.skorJodoh}</td>
+            <td class="p-3 text-center font-extrabold text-sky-700">${nilai}</td>
+            <td class="p-3 text-center">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${pel > 0 ? "bg-red-100 text-red-700" : "bg-emerald-100 text-emerald-700"}">
+                ${pel}x
+              </span>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById("statTotalPeserta").textContent = filteredHasil.length;
+      document.getElementById("statRataNilai").textContent = filteredHasil.length ? (sum / filteredHasil.length).toFixed(1) : "0";
+      document.getElementById("statMaxNilai").textContent = max;
+      document.getElementById("statTotalPelanggaran").textContent = totalViol;
+
+      // Render Tabel Log Pelanggaran
+      const logBody = document.getElementById("proctorLogsTable");
+      logBody.innerHTML = "";
+      const logs = cachedDashboardData.logs || [];
+      if (logs.length === 0) {
+        logBody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400 font-semibold">Belum ada pelanggaran tercatat.</td></tr>`;
+      } else {
+        logs.forEach(l => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="p-3 text-xs text-slate-500">${l.timestamp}</td>
+            <td class="p-3 font-bold">${l.rombel}</td>
+            <td class="p-3 font-bold text-slate-800">${l.nama}</td>
+            <td class="p-3 text-center font-bold text-red-600">Ke-${l.ke}</td>
+            <td class="p-3 text-slate-700">${l.jenis}</td>
+          `;
+          logBody.appendChild(tr);
+        });
+      }
+
+      // Render Tabel Analisis Butir Soal
+      const anBody = document.getElementById("proctorAnalisisTable");
+      anBody.innerHTML = "";
+      RAW_QUESTIONS.forEach(q => {
+        let correctCount = 0;
+        let totalAttempts = 0;
+        allHasil.forEach(h => {
+          let ansMap = h.answers;
+          if (!ansMap && h.detail) {
+            try { ansMap = JSON.parse(h.detail); } catch (e) { ansMap = {}; }
+          }
+          if (ansMap && typeof ansMap === "object") {
+            totalAttempts++;
+            if (ansMap[q.id] === q.answer) correctCount++;
+          }
+        });
+        const pct = totalAttempts > 0 ? Math.round((correctCount / totalAttempts) * 100) : 0;
+        let kat = "Belum Ada Data";
+        if (totalAttempts > 0) {
+          kat = pct >= 70 ? "Mudah" : (pct >= 30 ? "Sedang" : "Sukar");
+        }
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="p-3 font-bold text-sky-700">${q.id}</td>
+          <td class="p-3 text-xs font-bold">${q.type}</td>
+          <td class="p-3 text-slate-700">${q.text}</td>
+          <td class="p-3 text-center font-extrabold text-emerald-700">${q.answer}</td>
+          <td class="p-3 text-center font-bold">${correctCount} / ${totalAttempts} (${pct}%)</td>
+          <td class="p-3 text-center text-xs font-bold">${kat}</td>
+        `;
+        anBody.appendChild(tr);
+      });
+    }
+
+    function exportResultsCSV() {
+      const list = cachedDashboardData.hasil || [];
+      let csv = "Waktu,Rombel,Nama Siswa,Skor PG,Skor BS,Skor Jodoh,Nilai Akhir,Pelanggaran\n";
+      list.forEach(r => {
+        csv += `"${r.timestamp}","${r.rombel}","${r.nama}",${r.skorPG},${r.skorBS},${r.skorJodoh},${r.nilaiAkhir},${r.pelanggaran}\n`;
+      });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "Rekap_Nilai_ASAS_Basa_Sunda_Kelas6_MIN7Cirebon.csv";
+      link.click();
+    }
+  </script>
+</body>
+</html>
