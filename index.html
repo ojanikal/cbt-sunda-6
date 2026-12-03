@@ -113,7 +113,7 @@
       </div>
       <div id="lockoutPinBox" class="hidden space-y-3">
         <p class="text-sm font-bold text-slate-800">UJIAN TERKUNCI! Minta Pengawas memasukkan PIN:</p>
-        <input type="password" id="proctorUnlockPin" placeholder="PIN Pengawas (2026)" class="w-full px-4 py-3 border-2 border-slate-300 rounded-xl text-center font-bold text-lg tracking-widest focus:border-sky-500 outline-none">
+        <input type="password" id="proctorUnlockPin" placeholder="PIN Pengawas (ojan45)" class="w-full px-4 py-3 border-2 border-slate-300 rounded-xl text-center font-bold text-lg tracking-widest focus:border-sky-500 outline-none">
         <p id="unlockPinError" class="text-xs font-bold text-red-600 hidden">PIN Pengawas salah!</p>
         <button type="button" onclick="unlockWithPin()" class="w-full py-3 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl shadow">
           Buka Kunci Ujian
@@ -147,7 +147,7 @@
             <input type="password" id="dashboardPinInput" placeholder="Masukkan Pin Proktor" class="flex-1 px-3.5 py-2.5 bg-white border-2 border-emerald-200 rounded-xl text-sm focus:border-emerald-500 outline-none">
             <button type="button" onclick="enterProctorDashboard()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow-sm">Masuk</button>
           </div>
-          <p id="proctorLoginErr" class="text-xs font-bold text-red-600 mt-1.5 hidden">PIN Proktor tidak valid! Gunakan PIN: Ojan45</p>
+          <p id="proctorLoginErr" class="text-xs font-bold text-red-600 mt-1.5 hidden">PIN Proktor tidak valid! Gunakan PIN: ojan45</p>
         </div>
       </div>
     </div>
@@ -950,7 +950,7 @@
     function unlockWithPin() {
       const pin = document.getElementById("proctorUnlockPin").value.trim().toUpperCase();
       const errEl = document.getElementById("unlockPinError");
-      if (pin === "2026" || pin === "MIN7CRB") {
+      if (pin === "ojan45" || pin === "MIN7CRB") {
         errEl.classList.add("hidden");
         isLocked = false;
         violationCount = 2;
@@ -1206,7 +1206,7 @@
     function enterProctorDashboard() {
       const pin = document.getElementById("dashboardPinInput").value.trim().toUpperCase();
       const errEl = document.getElementById("proctorLoginErr");
-      if (pin !== "2026" && pin !== "MIN7CRB") {
+      if (pin !== "ojan45" && pin !== "MIN7CRB") {
         errEl.classList.remove("hidden");
         return;
       }
